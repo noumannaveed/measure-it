@@ -46,7 +46,7 @@ def main():
     )
     weights_path = Path(config["weights_path"])
     weights_path.parent.mkdir(parents=True, exist_ok=True)
-    best = -1.0
+    best = (-1.0, -1.0)
     with open(config["log_path"], "w", newline="") as log:
         writer = csv.writer(log)
         writer.writerow(["epoch", "train_loss", "val_mAP_50", "val_mAP_50_95"])
@@ -64,8 +64,9 @@ def main():
             writer.writerow([epoch, sum(losses) / len(losses), metrics["mAP_50"], metrics["mAP_50_95"]])
             log.flush()
             print(f"epoch {epoch}: loss {sum(losses) / len(losses):.3f} val mAP50 {metrics['mAP_50']:.3f}")
-            if metrics["mAP_50"] > best:
-                best = metrics["mAP_50"]
+            score = (metrics["mAP_50"], metrics["mAP_50_95"])
+            if score > best:
+                best = score
                 torch.save(model.state_dict(), weights_path)
 
 

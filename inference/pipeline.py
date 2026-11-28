@@ -1,4 +1,5 @@
 """Segment, find the reference, convert pixels to millimetres, decide whether to trust the number."""
+import textwrap
 from dataclasses import dataclass
 
 import cv2
@@ -91,6 +92,9 @@ def draw_overlay(image_bgr, result):
             cv2.polylines(canvas, [rect.box.astype(np.int32)], True, (255, 255, 255), 2)
     text = (f"{result.width_mm:.1f} x {result.height_mm:.1f} mm  conf {result.confidence:.2f}"
             if result.status == "ok" else f"{result.status}: {result.reason}")
-    cv2.putText(canvas, text, (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 0), 6)
-    cv2.putText(canvas, text, (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 2)
+    scale = canvas.shape[1] / 1000
+    for line, row in zip(textwrap.wrap(text, 50), range(10)):
+        origin = (20, int(50 * scale) + int(row * 45 * scale))
+        cv2.putText(canvas, line, origin, cv2.FONT_HERSHEY_SIMPLEX, scale, (0, 0, 0), 6)
+        cv2.putText(canvas, line, origin, cv2.FONT_HERSHEY_SIMPLEX, scale, (255, 255, 255), 2)
     return canvas

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Measure It</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #14161a; color: #e8eaed; margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px; }
+  h1 { margin: 0 0 4px; } p.sub { margin: 0 0 20px; color: #9aa0a6; }
+  #drop { border: 2px dashed #4a5058; border-radius: 12px; padding: 36px; text-align: center; cursor: pointer; }
+  #drop.over { border-color: #6ea8fe; background: #1b2230; }
+  button { background: #2f6fed; color: white; border: 0; border-radius: 8px; padding: 10px 22px; font-size: 16px; cursor: pointer; margin-top: 14px; }
+  button:disabled { background: #3a3f47; cursor: default; }
+  #out { display: none; margin-top: 24px; }
+  #cards { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+  .card { background: #1e2228; border-radius: 10px; padding: 14px 20px; min-width: 150px; }
+  .card b { display: block; font-size: 28px; margin-top: 4px; } .card span { color: #9aa0a6; font-size: 13px; }
+  #status { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; }
+  .ok { background: #12351f; color: #7be0a0; } .bad { background: #3b1a1a; color: #ff9c9c; }
+  img { max-width: 100%; border-radius: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Measure It</h1>
+  <p class="sub">Photo of the object next to the reference card, straight down. Get its size in millimetres.</p>
+  <div id="drop">Drop a photo here or click to choose<input id="file" type="file" accept="image/*" hidden></div>
+  <button id="go" disabled>Measure</button>
+  <div id="out">
+    <div id="status"></div>
+    <div id="cards">
+      <div class="card"><span>Width</span><b id="w">-</b></div>
+      <div class="card"><span>Height</span><b id="h">-</b></div>
+      <div class="card"><span>Confidence</span><b id="c">-</b></div>
+      <div class="card"><span>Time</span><b id="t">-</b></div>
+    </div>
+    <img id="overlay" alt="overlay">
+  </div>
+</main>
+<script>
+  const drop = document.getElementById("drop"), file = document.getElementById("file"), go = document.getElementById("go");
+  let chosen = null;
+  function pick(f) { chosen = f; drop.firstChild.textContent = f.name; go.disabled = false; }
+  drop.onclick = () => file.click();
+  file.onchange = () => file.files[0] && pick(file.files[0]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && pick(e.dataTransfer.files[0]); };
+  go.onclick = async () => {
+    go.disabled = true; go.textContent = "Measuring...";
+    const r = await (await fetch("/measure", { method: "POST", body: chosen })).json();
+    const ok = r.status === "ok", status = document.getElementById("status");
+    document.getElementById("out").style.display = "block";
+    status.className = ok ? "ok" : "bad";
+    status.textContent = ok ? "Measured" : `${r.status.replace(/_/g, " ")}: ${r.reason}`;
+    document.getElementById("w").textContent = ok ? r.width_mm + " mm" : "-";
+    document.getElementById("h").textContent = ok ? r.height_mm + " mm" : "-";
+    document.getElementById("c").textContent = ok ? r.confidence : "-";
+    document.getElementById("t").textContent = r.seconds ? r.seconds + " s" : "-";
+    if (r.overlay) document.getElementById("overlay").src = "data:image/jpeg;base64," + r.overlay;
+    go.disabled = false; go.textContent = "Measure";
+  };
+</script>
+</body>
+</html>
