@@ -21,11 +21,17 @@ from inference.pipeline import Thresholds, decide, draw_overlay, measure
 from models.build import load_config, load_trained
 
 PAGE = Path(__file__).with_name("web_page.html")
+PREVIEW_WIDTH = 1600
 CHROME_PATHS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
     os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
 ]
+
+
+def encode(picture):
+    _, jpeg = cv2.imencode(".jpg", picture, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    return base64.b64encode(jpeg.tobytes()).decode()
 
 
 def make_handler(model, config, camera, reference):
@@ -44,19 +50,32 @@ def make_handler(model, config, camera, reference):
             data = self.rfile.read(int(self.headers["Content-Length"]))
             image = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
             if image is None:
-                return self.reply_json({"status": "error", "reason": "not an image file"})
+                return self.reply_json({"status": "error", "reason": "That file is not an image. Choose a JPG or PNG photo."})
             start = time.perf_counter()
             try:
                 image = undistort(image, camera)
             except ValueError as error:
-                return self.reply_json({"status": "error", "reason": str(error)})
-            result = decide(measure(model, image, reference, config), Thresholds())
-            _, jpeg = cv2.imencode(".jpg", draw_overlay(image, result))
+                return self.reply_json({"status": "error", "reason": f"{error}. Use a photo from the calibrated camera at its calibrated resolution."})
+            limits = Thresholds(min_confidence=float(self.headers.get("X-Min-Confidence", Thresholds.min_confidence)))
+            result = decide(measure(model, image, reference, config), limits)
+            overlay = draw_overlay(image, result)
+            shrink = min(1.0, PREVIEW_WIDTH / image.shape[1])
+            small = lambda picture: cv2.resize(picture, None, fx=shrink, fy=shrink, interpolation=cv2.INTER_AREA)
+            box = lambda rect: None if rect is None else (rect.box * shrink).round(1).tolist()
+            found = result.status in ("ok", "untrusted")
             self.reply_json({
                 "status": result.status, "reason": result.reason,
-                "width_mm": round(result.width_mm, 2), "height_mm": round(result.height_mm, 2),
-                "confidence": round(result.confidence, 3), "seconds": round(time.perf_counter() - start, 2),
-                "overlay": base64.b64encode(jpeg.tobytes()).decode(),
+                "width_mm": result.width_mm, "height_mm": result.height_mm,
+                "confidence": result.confidence, "seconds": round(time.perf_counter() - start, 2),
+                "image": encode(small(image)), "overlay": encode(small(overlay)),
+                "image_size": [round(image.shape[1] * shrink), round(image.shape[0] * shrink)],
+                "object_box": box(result.object_rect), "reference_box": box(result.reference_rect),
+                "reference_mm": list(reference),
+                "checks": {
+                    "confidence": {"value": result.confidence, "limit": limits.min_confidence},
+                    "scale_disagreement": {"value": result.scale_disagreement, "limit": limits.max_scale_disagreement},
+                    "mask_fill": {"value": result.min_fill, "limit": limits.min_fill},
+                } if found else None,
             })
 
         def reply_json(self, payload):
