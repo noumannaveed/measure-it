@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Label photos</title>
+<style>
+:root { color-scheme: light; --ink:#1d2327; --muted:#5b6770; --line:#d5dbe0; --bg:#f4f6f7; --card:#fff; --obj:#0a84c6; --ref:#d9730d; --ok:#1c7c4a; }
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.45 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+header { display:flex; align-items:center; gap:16px; padding:10px 18px; background:var(--card); border-bottom:1px solid var(--line); }
+h1 { font-size:16px; margin:0; }
+.progress { flex:1; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+.progress div { height:100%; background:var(--ok); width:0; }
+main { display:grid; grid-template-columns: minmax(0,1fr) 300px; gap:16px; padding:16px; height:calc(100vh - 58px); }
+.stage { background:#20262a; border-radius:8px; display:flex; justify-content:center; align-items:center; overflow:hidden; min-height:0; }
+canvas { max-width:100%; max-height:100%; cursor:crosshair; touch-action:none; }
+aside { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; overflow:auto; }
+aside h2 { font-size:14px; margin:14px 0 6px; }
+aside h2:first-child { margin-top:0; }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+button { font:inherit; padding:7px 12px; border:1px solid var(--line); background:var(--card); border-radius:6px; cursor:pointer; color:var(--ink); }
+button:hover { border-color:#9aa6ae; }
+button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+button:focus-visible { outline:2px solid var(--obj); outline-offset:2px; }
+.key { display:inline-block; padding:0 6px; border:1px solid var(--line); border-radius:4px; background:var(--bg); font-size:12px; }
+.legend span { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+.status { font-weight:600; }
+.status.done { color:var(--ok); }
+p { margin:6px 0; color:var(--muted); }
+#msg { color:var(--ink); min-height:20px; }
+@media (max-width: 800px) { main { grid-template-columns:1fr; height:auto; } .stage { height:70vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Label photos</h1>
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  <span id="count">0 / 100 reviewed</span>
+</header>
+<main>
+  <div class="stage"><canvas id="c"></canvas></div>
+  <aside>
+    <h2 id="name">Loading</h2>
+    <div id="status" class="status"></div>
+    <div class="legend">
+      <p><span style="background:var(--obj)"></span>Matchbox (object)</p>
+      <p><span style="background:var(--ref)"></span>Bank card (reference)</p>
+    </div>
+    <h2>How to correct</h2>
+    <p>Drag each corner onto the real corner. Outline the face you can see, edge to edge, and keep the card and the matchbox separate.</p>
+    <div class="row">
+      <button class="primary" id="accept">Accept and next <span class="key">Enter</span></button>
+      <button id="prev">Back <span class="key">&larr;</span></button>
+      <button id="next">Skip <span class="key">&rarr;</span></button>
+    </div>
+    <div class="row">
+      <button id="reset">Reset outlines <span class="key">R</span></button>
+      <button id="jump">Next unreviewed <span class="key">N</span></button>
+    </div>
+    <h2>Finish</h2>
+    <p>When all photos show as reviewed, write the annotations file.</p>
+    <button id="export">Export annotations</button>
+    <p id="msg" role="status"></p>
+  </aside>
+</main>
+<script>
+"use strict";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+let work = {}, stems = [], index = 0, img = new Image(), scale = 1, quads = {}, proposal = {}, drag = null;
+const COLORS = { object: "#0a84c6", reference: "#d9730d" };
+const msg = t => { document.getElementById("msg").textContent = t; };
+
+async function load() {
+  work = await (await fetch("/state")).json();
+  stems = Object.keys(work).sort();
+  const first = stems.findIndex(s => !work[s].reviewed);
+  show(first < 0 ? 0 : first);
+}
+function show(i) {
+  index = Math.max(0, Math.min(stems.length - 1, i));
+  const stem = stems[index], entry = work[stem];
+  quads = { object: clone(entry.object), reference: clone(entry.reference) };
+  proposal = { object: clone(entry.object), reference: clone(entry.reference) };
+  img = new Image();
+  img.onload = () => {
+    scale = img.naturalWidth / FULL_W(entry);
+    canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+    for (const k of ["object", "reference"]) if (!quads[k]) quads[k] = defaultQuad(k);
+    draw();
+  };
+  img.src = "/image/" + stem + ".jpg";
+  document.getElementById("name").textContent = stem + ".jpg  (" + (index + 1) + " of " + stems.length + ")";
+  const st = document.getElementById("status");
+  st.textContent = entry.reviewed ? "Reviewed" : "Not reviewed"; st.className = "status" + (entry.reviewed ? " done" : "");
+  updateCount();
+}
+const FULL_W = () => 2080;
+const clone = q => q ? q.map(p => p.slice()) : null;
+function defaultQuad(kind) {
+  const w = canvas.width, h = canvas.height, cx = w * (kind === "object" ? 0.35 : 0.65), cy = h / 2, a = w * 0.1, b = w * 0.07;
+  return [[cx - a, cy - b], [cx + a, cy - b], [cx + a, cy + b], [cx - a, cy + b]].map(p => [p[0] / scale, p[1] / scale]);
+}
+function draw() {
+  ctx.drawImage(img, 0, 0);
+  for (const kind of ["object", "reference"]) {
+    const q = quads[kind]; if (!q) continue;
+    ctx.lineWidth = 3; ctx.strokeStyle = COLORS[kind]; ctx.fillStyle = COLORS[kind] + "33";
+    ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0] * scale, p[1] * scale) : ctx.moveTo(p[0] * scale, p[1] * scale)); ctx.closePath(); ctx.fill(); ctx.stroke();
+    q.forEach(p => { ctx.beginPath(); ctx.arc(p[0] * scale, p[1] * scale, 9, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); });
+  }
+}
+function pos(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width / scale, (e.clientY - r.top) * canvas.height / r.height / scale]; }
+canvas.addEventListener("pointerdown", e => {
+  const [x, y] = pos(e); let best = null, bd = 1e9;
+  for (const kind of ["object", "reference"]) quads[kind].forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y) * scale; if (d < bd) { bd = d; best = [kind, i]; } });
+  if (best && bd < 40) { drag = best; canvas.setPointerCapture(e.pointerId); }
+});
+canvas.addEventListener("pointermove", e => { if (!drag) return; quads[drag[0]][drag[1]] = pos(e); draw(); });
+canvas.addEventListener("pointerup", () => { drag = null; });
+
+async function save(reviewed) {
+  const stem = stems[index];
+  work[stem].object = quads.object; work[stem].reference = quads.reference; work[stem].reviewed = reviewed;
+  await fetch("/save", { method: "POST", body: JSON.stringify({ stem, object: quads.object, reference: quads.reference, reviewed }) });
+}
+function updateCount() {
+  const n = stems.filter(s => work[s].reviewed).length;
+  document.getElementById("count").textContent = n + " / " + stems.length + " reviewed";
+  document.getElementById("bar").style.width = (100 * n / stems.length) + "%";
+}
+async function accept() { await save(true); show(index + 1); }
+document.getElementById("accept").onclick = accept;
+document.getElementById("prev").onclick = () => show(index - 1);
+document.getElementById("next").onclick = () => show(index + 1);
+document.getElementById("reset").onclick = () => { quads = { object: clone(proposal.object) || defaultQuad("object"), reference: clone(proposal.reference) || defaultQuad("reference") }; draw(); };
+document.getElementById("jump").onclick = () => { const k = stems.findIndex((s, i) => i > index && !work[s].reviewed); const j = k < 0 ? stems.findIndex(s => !work[s].reviewed) : k; if (j >= 0) show(j); else msg("All photos are reviewed."); };
+document.getElementById("export").onclick = async () => {
+  const r = await fetch("/export", { method: "POST", body: "{}" }); const j = await r.json();
+  msg(r.ok ? "Wrote " + j.written + " photos to dataset/annotations.json" : j.error);
+};
+addEventListener("keydown", e => {
+  if (e.key === "Enter") accept(); else if (e.key === "ArrowRight") show(index + 1); else if (e.key === "ArrowLeft") show(index - 1);
+  else if (e.key.toLowerCase() === "r") document.getElementById("reset").click(); else if (e.key.toLowerCase() === "n") document.getElementById("jump").click();
+});
+load();
+</script>
+</body>
+</html>

@@ -3,3 +3,4 @@ __pycache__/
 models/weights/
 .venv/
 .vs/
+dataset/images/
