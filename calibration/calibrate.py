@@ -12,6 +12,8 @@ import numpy as np
 
 CORNER_REFINE = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.001)
 MIN_IMAGES = 20
+# Radial k1, k2 only: with k3 and tangential terms free the fit gave k3 around -21 for the same error.
+MODEL_FLAGS = cv2.CALIB_FIX_K3 | cv2.CALIB_ZERO_TANGENT_DIST
 
 
 def find_corners(paths, pattern):
@@ -64,7 +66,7 @@ def main():
     board[:, :2] = np.mgrid[0:args.cols, 0:args.rows].T.reshape(-1, 2) * args.square_mm
     object_points = [board] * len(names)
 
-    rms, matrix, dist, rvecs, tvecs = cv2.calibrateCamera(object_points, image_points, size, None, None)
+    rms, matrix, dist, rvecs, tvecs = cv2.calibrateCamera(object_points, image_points, size, None, None, flags=MODEL_FLAGS)
     errors = per_image_errors(object_points, image_points, rvecs, tvecs, matrix, dist)
 
     params = {
