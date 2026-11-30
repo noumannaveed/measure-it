@@ -1,0 +1,83 @@
+{
+  "undistorted": {
+    "instances": 30,
+    "refused_or_missing": 3,
+    "mean_abs_error_mm": 2.804741754495622,
+    "median_abs_error_mm": 3.016141899054851,
+    "worst_abs_error_mm": 5.2353260159206485,
+    "mean_percent_error": 5.522154338662899
+  },
+  "raw": {
+    "instances": 30,
+    "refused_or_missing": 4,
+    "mean_abs_error_mm": 2.680103935144769,
+    "median_abs_error_mm": 2.5043715522346837,
+    "worst_abs_error_mm": 7.34933313175614,
+    "mean_percent_error": 5.288635097034577
+  },
+  "thresholds": {
+    "min_confidence": 0.8,
+    "max_scale_disagreement": 0.03,
+    "min_fill": 0.9
+  },
+  "undistorted_by_group": {
+    "test": {
+      "instances": 10,
+      "refused_or_missing": 0,
+      "mean_abs_error_mm": 2.9475675275005444,
+      "median_abs_error_mm": 3.115533088315491,
+      "worst_abs_error_mm": 4.6101381106617225,
+      "mean_percent_error": 5.753926311427303
+    },
+    "val": {
+      "instances": 20,
+      "refused_or_missing": 3,
+      "mean_abs_error_mm": 2.720726593904491,
+      "median_abs_error_mm": 2.791163261844705,
+      "worst_abs_error_mm": 5.2353260159206485,
+      "mean_percent_error": 5.385817884095602
+    }
+  },
+  "confidence_sweep": {
+    "0.5": {
+      "instances": 30,
+      "refused_or_missing": 3,
+      "mean_abs_error_mm": 2.804741754495622,
+      "median_abs_error_mm": 3.016141899054851,
+      "worst_abs_error_mm": 5.2353260159206485,
+      "mean_percent_error": 5.522154338662899
+    },
+    "0.7": {
+      "instances": 30,
+      "refused_or_missing": 3,
+      "mean_abs_error_mm": 2.804741754495622,
+      "median_abs_error_mm": 3.016141899054851,
+      "worst_abs_error_mm": 5.2353260159206485,
+      "mean_percent_error": 5.522154338662899
+    },
+    "0.8": {
+      "instances": 30,
+      "refused_or_missing": 3,
+      "mean_abs_error_mm": 2.804741754495622,
+      "median_abs_error_mm": 3.016141899054851,
+      "worst_abs_error_mm": 5.2353260159206485,
+      "mean_percent_error": 5.522154338662899
+    },
+    "0.9": {
+      "instances": 30,
+      "refused_or_missing": 3,
+      "mean_abs_error_mm": 2.804741754495622,
+      "median_abs_error_mm": 3.016141899054851,
+      "worst_abs_error_mm": 5.2353260159206485,
+      "mean_percent_error": 5.522154338662899
+    },
+    "0.95": {
+      "instances": 30,
+      "refused_or_missing": 3,
+      "mean_abs_error_mm": 2.804741754495622,
+      "median_abs_error_mm": 3.016141899054851,
+      "worst_abs_error_mm": 5.2353260159206485,
+      "mean_percent_error": 5.522154338662899
+    }
+  }
+}

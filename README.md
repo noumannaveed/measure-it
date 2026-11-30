@@ -25,8 +25,8 @@ Seed 20261129 and all training settings are in `models/config.json`.
    Once, at the end: `python -m models.evaluate --split test --final --out measurement/results/test_metrics.json`.
 6. One image to millimetres: `python -m inference.measure photo.jpg --overlay overlay.jpg`.
    Exit code 0 measured, 2 object not found, 3 reference not found, 4 refused.
-7. Accuracy: fill `measurement/calliper.csv` (`image,width_mm,height_mm[,group]`, width is the shorter side),
-   then `python -m measurement.accuracy measurement/calliper.csv dataset/raw --group`.
+7. Accuracy: fill `measurement/ground_truth.csv` (`image,width_mm,height_mm[,group]`, width is the shorter side),
+   then `python -m measurement.accuracy measurement/ground_truth.csv dataset/raw --group`.
 8. Web page: double-click `run_gui.bat` (or `python -m inference.web`) to pick a photo in Chrome and see the overlay and size.
 9. Speed: `python -m measurement.benchmark photo.jpg`.
 
