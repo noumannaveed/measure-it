@@ -1,0 +1,3 @@
+$ python -m inference.measure measurement/examples/no_card.jpg
+{"status": "reference_not_found", "reason": "no reference mask above the detection floor"}
+exit code 3
