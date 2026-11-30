@@ -1,0 +1,3 @@
+$ python -m inference.measure dataset/tilt/tilt_01.jpg
+{"status": "untrusted", "reason": "reference sides disagree by 33.2%: tilted plane or hidden card; mask fills 77% of its rectangle: partly hidden"}
+exit code 4
