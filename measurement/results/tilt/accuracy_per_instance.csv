@@ -1,0 +1,11 @@
+image,truth_w,truth_h,undist_status,undist_w,undist_h,undist_max_abs_err,raw_status,raw_w,raw_h,raw_max_abs_err
+tilt_01.jpg,45.0,58.0,untrusted,53.76,84.74,,untrusted,53.88,84.9,
+tilt_02.jpg,45.0,58.0,untrusted,52.46,86.55,,untrusted,52.37,86.97,
+tilt_03.jpg,45.0,58.0,untrusted,53.22,70.52,,untrusted,54.09,71.02,
+tilt_04.jpg,45.0,58.0,untrusted,38.24,68.39,,untrusted,38.95,67.96,
+tilt_05.jpg,45.0,58.0,untrusted,54.44,77.88,,untrusted,54.84,78.39,
+tilt_06.jpg,45.0,58.0,untrusted,52.37,56.44,,untrusted,52.15,56.37,
+tilt_07.jpg,45.0,58.0,untrusted,43.48,48.58,,untrusted,44.21,48.54,
+tilt_08.jpg,45.0,58.0,untrusted,40.67,48.87,,untrusted,40.52,48.79,
+tilt_09.jpg,45.0,58.0,untrusted,45.64,49.21,,untrusted,46.86,49.15,
+tilt_10.jpg,45.0,58.0,untrusted,49.86,51.15,,untrusted,50.09,52.18,
