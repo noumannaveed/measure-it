@@ -38,6 +38,7 @@ def main():
     report = {"status": result.status}
     if result.status == "ok":
         report.update(width_mm=round(result.width_mm, 2), height_mm=round(result.height_mm, 2),
+                      width_cm=round(result.width_mm / 10, 2), height_cm=round(result.height_mm / 10, 2),
                       confidence=round(result.confidence, 3))
     else:
         report["reason"] = result.reason
