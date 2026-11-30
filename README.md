@@ -44,7 +44,7 @@ Camera: OPPO F21 Pro, main camera, 1x, no filters  Resolution: 2080 x 4624 portr
 Object: matchbox. Images: 100 (train 70, val 20, test 10). Labelling tool: `dataset/label.py`, which proposes outlines by edge detection (86 of 100 found automatically) and I corrected each outline by hand; the 10 tilted photos in `dataset/tilt/` are separate. All photos taken by me.
 
 ## Weights
-File: `models/weights/best.pt`  Link: ___  SHA-256: d0b5bac6ed54015458a838a8b0be828b8a97d96933b9ec493e44d31987c05efb (`certutil -hashfile models\weights\best.pt SHA256`). The file is 176 MB, over GitHub's 100 MB file limit, so it is not in the repo.
+File: `models/weights/best.pt`  Link: https://github.com/noumannaveed/measure-it/releases/download/v1.0/best.pt  SHA-256: d0b5bac6ed54015458a838a8b0be828b8a97d96933b9ec493e44d31987c05efb (`certutil -hashfile models\weights\best.pt SHA256`). The file is 176 MB, over GitHub's 100 MB file limit, so it is not in the repo.
 
 ## Honest limits
 - Ground truth was measured with a ruler, not a calliper, so absolute accuracy is only known to about 3 mm; the model's own spread is about 1 mm.
