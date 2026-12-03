@@ -29,5 +29,17 @@ The 70 / 20 / 10 split is fixed by file name before any photo exists: img_001 to
 - Hyperparameter search. One config, one seed.
 - Multiple objects or a second reference object.
 
+## What changed from this plan
+- **Calibration done twice.** The first set was WhatsApp copies at 960 x 1280, which did not match the 2080 x 4624 object photos. I took 25 new full-size photos in the same camera mode and recalibrated. The printed square measured 20 mm, not the 25.4 mm I first assumed, because the printer rescaled it. This does not affect focal length or distortion.
+- **Ruler, not calliper.** I had no calliper. Ground truth is ruler readings (45 x 58 mm matchbox face), and the same ruler read the card 5% under standard, so the ground truth is the weaker side. I used the card's standard 85.6 x 54.0 mm as the scale.
+- **Labelling tool.** I wrote `dataset/label.py`: edge detection proposes the outlines and I correct each one, instead of labelling from scratch in CVAT.
+- **Object size.** The matchbox face measures about 45 x 58 mm, not the 50 x 36 mm guessed above.
+- **Time.** The work took longer than 8 hours because I had to redo calibration and wait for CPU training (about 1.5 hours).
+- **Targets missed.** MO-1 and MO-2 were both missed; see Objectives.
+
 ## Decision record
-To be completed if I reach item 10.
+**Taken:** Mask R-CNN gives the object and card masks, the card's two sides each give a millimetres-per-pixel scale, and the system refuses when the two scales disagree by more than 3%, the masks are partly hidden, or confidence is under 0.8. Because the card is in every photo, one command works on any new photo.
+
+**Rejected:** putting the object on the checkerboard and taking scale from the board squares, which would need no reference card. I rejected it because the board printed at 20 mm instead of 25.4 mm, so the squares cannot be trusted without measuring each print, and because the board would sit under the object and change the plane.
+
+**What rejecting it cost:** the scale now depends on one more object that has to be measured and has to lie in the same plane as the matchbox. The matchbox top is higher than the card, which adds a small error, and the ruler uncertainty in the card size passes straight into every measurement.

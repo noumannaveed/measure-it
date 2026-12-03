@@ -1,0 +1,17 @@
+{
+  "seed": 20261129,
+  "min_size": 512,
+  "max_size": 683,
+  "trainable_backbone_layers": 2,
+  "epochs": 12,
+  "batch_size": 2,
+  "learning_rate": 0.005,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "score_threshold": 0.5,
+  "mask_threshold": 0.5,
+  "images_dir": "dataset/images",
+  "annotations": "dataset/annotations.json",
+  "weights_path": "models/weights/best.pt",
+  "log_path": "models/training_log.csv"
+}

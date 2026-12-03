@@ -1,0 +1,15 @@
+{
+  "images": 10,
+  "mask_iou_mean_of_matched": 0.9585232496261596,
+  "mAP_50": 1.0,
+  "mAP_50_95": 0.9651815295219421,
+  "precision": 1.0,
+  "recall": 1.0,
+  "true_positives": 20,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "classes": {
+    "1": "object",
+    "2": "reference"
+  }
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+models/weights/
+.venv/
+.vs/
+dataset/images/

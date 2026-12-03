@@ -1,0 +1,37 @@
+{
+  "undistorted": {
+    "instances": 10,
+    "refused_or_missing": 10
+  },
+  "raw": {
+    "instances": 10,
+    "refused_or_missing": 10
+  },
+  "thresholds": {
+    "min_confidence": 0.8,
+    "max_scale_disagreement": 0.03,
+    "min_fill": 0.9
+  },
+  "confidence_sweep": {
+    "0.5": {
+      "instances": 10,
+      "refused_or_missing": 10
+    },
+    "0.7": {
+      "instances": 10,
+      "refused_or_missing": 10
+    },
+    "0.8": {
+      "instances": 10,
+      "refused_or_missing": 10
+    },
+    "0.9": {
+      "instances": 10,
+      "refused_or_missing": 10
+    },
+    "0.95": {
+      "instances": 10,
+      "refused_or_missing": 10
+    }
+  }
+}
